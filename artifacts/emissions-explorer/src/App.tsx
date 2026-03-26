@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Explorer from "@/pages/explorer";
 import MapView from "@/pages/map-view";
+import PersonalAnalyzer from "@/pages/personal-analyzer";
 import NotFound from "@/pages/not-found";
 
 // Setup query client with smart defaults for data visualization
@@ -23,6 +24,7 @@ function Router() {
       <Route path="/" component={Explorer} />
       <Route path="/country/:code" component={Explorer} />
       <Route path="/country/:code/map" component={MapView} />
+      <Route path="/analyzer" component={PersonalAnalyzer} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -1,0 +1,240 @@
+Extend the existing climate analytics web application by implementing **Feature 1: Personal / Family Greenhouse Gas Emissions Analyzer with AI Reduction Planner**.
+
+This feature allows individuals or families to calculate their greenhouse gas emissions and receive **structured, practical AI recommendations to reduce them**.
+
+Focus on **excellent UI design, clear visualization, and accurate emission calculations**.
+
+---
+
+TECH STACK
+
+Frontend:
+React + Vite
+
+Styling:
+Tailwind CSS
+
+Charts:
+Recharts or Chart.js
+
+Backend:
+Node.js with Express
+
+Data:
+Emission factor dataset in JSON
+
+---
+
+UI DESIGN
+
+Use the same **dark modern dashboard theme** as the rest of the application.
+
+Background colors:
+
+#0B0F19 main background
+#111827 panels
+#1F2937 cards
+
+Accent colors:
+
+#22C55E green
+#38BDF8 blue
+#A78BFA purple
+
+Cards should use **glassmorphism style**:
+
+• rounded corners
+• subtle shadows
+• hover animations
+• smooth transitions
+
+The page should look like a **modern analytics dashboard**.
+
+---
+
+PAGE LAYOUT
+
+Create a new page called:
+
+Personal Emissions Analyzer
+
+Layout structure:
+
+Top Section:
+Title and short description.
+
+Main Section:
+User input form.
+
+Right or Bottom Section:
+Emission results dashboard.
+
+---
+
+USER INPUT FORM
+
+Allow the user to enter lifestyle information.
+
+Household Information:
+Number of family members
+City or country
+
+Electricity:
+Monthly electricity usage (kWh)
+AC usage hours per day
+
+Transport:
+Car travel per week (km)
+Bike travel per week (km)
+Public transport usage
+Flights per year
+
+Food Habits:
+Vegetarian or non-vegetarian
+Meat consumption frequency
+
+Waste:
+Recycling habits
+Plastic usage frequency
+
+Use sliders, dropdowns, and number inputs to make the form user friendly.
+
+---
+
+EMISSION CALCULATION ENGINE
+
+Calculate emissions using emission factors stored in a dataset.
+
+Example emission factors:
+
+Car travel:
+0.192 kg CO2 per km
+
+Electricity:
+0.82 kg CO2 per kWh
+
+Flights:
+0.25 kg CO2 per km
+
+Food emissions based on diet type.
+
+Convert all emissions to:
+
+CO2 equivalent (CO2e)
+
+---
+
+RESULT DASHBOARD
+
+After the user submits the form, show a dashboard with:
+
+Total annual greenhouse gas emissions.
+
+Example:
+
+Total Emissions
+3.4 tons CO2e per year
+
+---
+
+VISUALIZATION CHARTS
+
+Display emission breakdown using charts.
+
+Pie Chart:
+Transport vs Electricity vs Food vs Waste
+
+Bar Chart:
+Emission contribution by category
+
+Comparison Chart:
+User emissions vs national average vs global average.
+
+Charts should animate smoothly.
+
+---
+
+AI REDUCTION PLANNER
+
+Add an AI powered recommendation section.
+
+The AI must generate **structured and realistic emission reduction plans**, not vague suggestions.
+
+The system should analyze:
+
+User lifestyle inputs
+Emission breakdown
+Largest emission sources
+
+Example output format:
+
+Transport emissions are high.
+
+Suggested improvements:
+
+Carpool two days per week
+Estimated reduction: 280 kg CO2e per year
+
+Use public transport once per week
+Estimated reduction: 190 kg CO2e per year
+
+Replace short car trips with cycling
+Estimated reduction: 90 kg CO2e per year
+
+---
+
+REDUCTION GOAL FEATURE
+
+Allow users to set a reduction goal.
+
+Example:
+
+Reduce emissions by 20%.
+
+Show how much reduction is required and how the recommended actions help achieve the goal.
+
+---
+
+DATA HANDLING
+
+Create an emission_factors.json file with factors for:
+
+transport
+electricity
+food
+waste
+
+If precise data is unavailable, use reasonable approximations.
+
+---
+
+PROJECT STRUCTURE
+
+frontend/
+components/
+charts/
+forms/
+dashboard/
+
+pages/
+PersonalAnalyzer.jsx
+
+backend/
+routes/
+datasets/
+emission_factors.json
+
+---
+
+GENERAL REQUIREMENTS
+
+The interface must feel **modern, clean, and interactive**.
+
+Focus on:
+
+• smooth animations
+• clean charts
+• responsive layout
+• clear emission insights
+
+When users complete the form, they should immediately see a **visual emissions dashboard and an AI generated reduction plan**.
