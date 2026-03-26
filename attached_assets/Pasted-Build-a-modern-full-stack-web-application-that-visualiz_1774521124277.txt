@@ -1,0 +1,201 @@
+Build a modern full-stack web application that visualizes **global greenhouse gas emissions** in an interactive and visually impressive way.
+
+This project should focus only on the **Global Emissions Explorer** feature of a climate analytics platform.
+
+The application must look **beautiful, modern, and premium**, not like a simple academic map. Focus heavily on **UI/UX quality, smooth animations, and data visualization.**
+
+---
+
+TECH STACK
+
+Frontend:
+React + Vite
+
+Styling:
+Tailwind CSS
+
+Visualization:
+react-globe.gl (Three.js based 3D globe)
+Mapbox GL or D3 for country/state maps
+
+Backend:
+Node.js with Express
+
+Data:
+JSON datasets for emissions
+
+---
+
+DESIGN REQUIREMENTS
+
+Use a **modern dark analytics dashboard theme**.
+
+Background colors:
+#0B0F19 main background
+#111827 panels
+#1F2937 cards
+
+Accent colors:
+#22C55E green
+#38BDF8 sky blue
+#A78BFA soft purple
+
+Emission color scale:
+Green = low emissions
+Yellow = medium
+Orange = high
+Red = very high
+
+Use gradients for smooth transitions.
+
+UI should include:
+
+• glassmorphism info cards
+• smooth hover animations
+• glowing borders on hover
+• subtle shadows and rounded corners
+• animated transitions between map views
+
+The interface should feel similar to **NASA climate dashboards or modern fintech analytics platforms.**
+
+---
+
+FEATURE: GLOBAL GREENHOUSE GAS EMISSIONS EXPLORER
+
+When the application loads, display a **large interactive 3D globe** in the center.
+
+The globe must:
+
+• rotate smoothly
+• allow mouse drag to rotate
+• allow scroll zoom
+• highlight countries on hover
+
+Countries should be **color-graded based on greenhouse gas emissions** using the emission color scale.
+
+Include a **legend showing emission intensity colors.**
+
+---
+
+COUNTRY HOVER TOOLTIP
+
+When the user hovers over a country, show a floating tooltip near the cursor.
+
+The tooltip should display:
+
+Country Name
+Total Greenhouse Gas Emissions (CO2e)
+Global Emission Rank
+Major Emission Sectors
+
+The tooltip should have a **clean glassmorphism card style.**
+
+---
+
+COUNTRY SEARCH
+
+Add a search bar in the top navigation bar.
+
+When a user searches for a country:
+
+• the globe smoothly rotates to focus on that country
+• the country is highlighted
+• the UI displays emission information in a side panel
+
+---
+
+COUNTRY DETAIL VIEW
+
+When a country is clicked:
+
+Transition from the globe to a **country map view**.
+
+Display the country’s **states or provinces**.
+
+Each state must be **color-graded based on emissions**.
+
+Hovering over a state should show an information card with:
+
+State Name
+Total Emissions
+Major Emission Sources
+
+---
+
+STATE DRILL DOWN
+
+When a state is clicked:
+
+Zoom further into that state.
+
+Display **major cities or districts**.
+
+Each city should be represented with color intensity or markers indicating emissions.
+
+Hovering a city shows:
+
+City Name
+Estimated Emissions
+Population
+Major Emission Sources
+
+---
+
+DATA HANDLING
+
+Create a dataset structure like:
+
+country_emissions.json
+state_emissions.json
+city_emissions.json
+
+If real datasets are unavailable, generate **realistic placeholder data** so the visualization works.
+
+---
+
+UI LAYOUT
+
+Top Navigation Bar:
+App logo/title on left
+Search bar
+Legend toggle
+Info button
+
+Main Area:
+Large interactive globe or map
+
+Side Panel:
+Floating analytics cards showing emission statistics when a region is selected.
+
+Bottom Area:
+Color legend for emission intensity.
+
+---
+
+PROJECT STRUCTURE
+
+frontend/
+components/
+globe/
+maps/
+ui/
+
+pages/
+
+backend/
+routes/
+datasets/
+
+---
+
+GENERAL REQUIREMENTS
+
+The app must prioritize:
+
+• smooth interactions
+• visually impressive data visualization
+• clean component structure
+• responsive design
+• modern UI
+
+When the app starts, the user should immediately see the **interactive emissions globe** with a polished, premium look.

@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Global Greenhouse Gas Emissions Explorer API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: emissions
+    description: Emissions data operations
 paths:
   /healthz:
     get:
@@ -24,6 +25,120 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /emissions/countries:
+    get:
+      operationId: getCountryEmissions
+      tags: [emissions]
+      summary: Get all country emissions
+      description: Returns emissions data for all countries
+      responses:
+        "200":
+          description: List of country emissions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CountryEmission"
+
+  /emissions/countries/{countryCode}:
+    get:
+      operationId: getCountryEmissionDetail
+      tags: [emissions]
+      summary: Get emissions detail for a specific country
+      parameters:
+        - name: countryCode
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Country emissions detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CountryEmissionDetail"
+        "404":
+          description: Country not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /emissions/countries/{countryCode}/states:
+    get:
+      operationId: getStateEmissions
+      tags: [emissions]
+      summary: Get state/province emissions for a country
+      parameters:
+        - name: countryCode
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of state emissions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StateEmission"
+        "404":
+          description: Country not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /emissions/countries/{countryCode}/states/{stateCode}/cities:
+    get:
+      operationId: getCityEmissions
+      tags: [emissions]
+      summary: Get city emissions for a state
+      parameters:
+        - name: countryCode
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: stateCode
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of city emissions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CityEmission"
+        "404":
+          description: State not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /emissions/global-stats:
+    get:
+      operationId: getGlobalStats
+      tags: [emissions]
+      summary: Get global emissions statistics
+      responses:
+        "200":
+          description: Global statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlobalStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +149,244 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message
+
+    EmissionSector:
+      type: object
+      properties:
+        name:
+          type: string
+        percentage:
+          type: number
+        amount:
+          type: number
+      required:
+        - name
+        - percentage
+        - amount
+
+    CountryEmission:
+      type: object
+      properties:
+        countryCode:
+          type: string
+        name:
+          type: string
+        totalEmissions:
+          type: number
+          description: Total GHG emissions in MtCO2e
+        emissionsPerCapita:
+          type: number
+          description: Emissions per capita in tCO2e
+        rank:
+          type: integer
+        latitude:
+          type: number
+        longitude:
+          type: number
+        intensityLevel:
+          type: string
+          enum: [low, medium, high, very-high]
+        year:
+          type: integer
+      required:
+        - countryCode
+        - name
+        - totalEmissions
+        - emissionsPerCapita
+        - rank
+        - latitude
+        - longitude
+        - intensityLevel
+        - year
+
+    CountryEmissionDetail:
+      type: object
+      properties:
+        countryCode:
+          type: string
+        name:
+          type: string
+        totalEmissions:
+          type: number
+        emissionsPerCapita:
+          type: number
+        rank:
+          type: integer
+        latitude:
+          type: number
+        longitude:
+          type: number
+        intensityLevel:
+          type: string
+          enum: [low, medium, high, very-high]
+        year:
+          type: integer
+        sectors:
+          type: array
+          items:
+            $ref: "#/components/schemas/EmissionSector"
+        historicalData:
+          type: array
+          items:
+            $ref: "#/components/schemas/HistoricalDataPoint"
+        population:
+          type: integer
+        gdp:
+          type: number
+          description: GDP in billions USD
+        forestCoverage:
+          type: number
+          description: Percentage of forest coverage
+      required:
+        - countryCode
+        - name
+        - totalEmissions
+        - emissionsPerCapita
+        - rank
+        - latitude
+        - longitude
+        - intensityLevel
+        - year
+        - sectors
+        - historicalData
+        - population
+        - gdp
+        - forestCoverage
+
+    HistoricalDataPoint:
+      type: object
+      properties:
+        year:
+          type: integer
+        emissions:
+          type: number
+      required:
+        - year
+        - emissions
+
+    StateEmission:
+      type: object
+      properties:
+        stateCode:
+          type: string
+        name:
+          type: string
+        countryCode:
+          type: string
+        totalEmissions:
+          type: number
+        emissionsPerCapita:
+          type: number
+        rank:
+          type: integer
+        intensityLevel:
+          type: string
+          enum: [low, medium, high, very-high]
+        population:
+          type: integer
+        sectors:
+          type: array
+          items:
+            $ref: "#/components/schemas/EmissionSector"
+        latitude:
+          type: number
+        longitude:
+          type: number
+      required:
+        - stateCode
+        - name
+        - countryCode
+        - totalEmissions
+        - emissionsPerCapita
+        - rank
+        - intensityLevel
+        - population
+        - sectors
+        - latitude
+        - longitude
+
+    CityEmission:
+      type: object
+      properties:
+        cityId:
+          type: string
+        name:
+          type: string
+        stateCode:
+          type: string
+        countryCode:
+          type: string
+        estimatedEmissions:
+          type: number
+        population:
+          type: integer
+        intensityLevel:
+          type: string
+          enum: [low, medium, high, very-high]
+        sectors:
+          type: array
+          items:
+            $ref: "#/components/schemas/EmissionSector"
+        latitude:
+          type: number
+        longitude:
+          type: number
+      required:
+        - cityId
+        - name
+        - stateCode
+        - countryCode
+        - estimatedEmissions
+        - population
+        - intensityLevel
+        - sectors
+        - latitude
+        - longitude
+
+    GlobalStats:
+      type: object
+      properties:
+        totalGlobalEmissions:
+          type: number
+        topEmitters:
+          type: array
+          items:
+            type: object
+            properties:
+              countryCode:
+                type: string
+              name:
+                type: string
+              emissions:
+                type: number
+              percentage:
+                type: number
+            required:
+              - countryCode
+              - name
+              - emissions
+              - percentage
+        yearOverYearChange:
+          type: number
+        year:
+          type: integer
+        sectorBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/EmissionSector"
+      required:
+        - totalGlobalEmissions
+        - topEmitters
+        - yearOverYearChange
+        - year
+        - sectorBreakdown

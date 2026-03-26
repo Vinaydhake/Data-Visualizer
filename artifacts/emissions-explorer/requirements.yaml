@@ -1,0 +1,17 @@
+packages:
+  "react-globe.gl": "For interactive 3D globe visualization"
+  "three": "Peer dependency for react-globe.gl"
+  "react-simple-maps": "For country and state drill-down map views"
+  "d3-geo": "For map projections in react-simple-maps"
+  "@types/d3-geo": "Types for d3-geo"
+  "recharts": "For emission sector and historical trend charts"
+  "framer-motion": "For smooth panel animations and page transitions"
+  "clsx": "Utility for constructing className strings"
+  "tailwind-merge": "Utility for merging tailwind classes"
+
+images: []
+
+notes:
+  - Using generated API hooks from @workspace/api-client-react
+  - react-globe.gl requires a GeoJSON source for country boundaries, fetched from a public reliable CDN in the component
+  - Map views center on country coordinates provided by the API
