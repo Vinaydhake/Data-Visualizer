@@ -1,0 +1,163 @@
+Update the existing Global Emissions Explorer project.
+Currently the application correctly shows **World → Country** level.
+Now extend it to properly support **Country → State → City drill-down**, with special focus on **India**.
+
+---
+
+GOAL
+
+When the user opens the map view for a country (especially India), the app must show **state-level greenhouse gas emissions** clearly with color grading and quantitative information.
+
+The system must support this navigation hierarchy:
+
+World → Country → State → City/District
+
+---
+
+INDIA STATE LEVEL VIEW (IMPORTANT)
+
+When the user clicks or searches for **India**:
+
+1. The map should transition from the globe to an **India map view**.
+2. All Indian states must be visible.
+3. States must be **color-graded based on greenhouse gas emissions**.
+
+Use the emission color scale:
+
+Green = Low emissions
+Yellow = Medium emissions
+Orange = High emissions
+Red = Very high emissions
+
+---
+
+STATE TOOLTIP INFORMATION
+
+When hovering over a state (example: Maharashtra), show a floating info card with:
+
+State Name
+Total GHG Emissions (Mt CO2e)
+Population
+Per Capita Emissions
+
+Sector breakdown:
+
+Energy
+Transport
+Industry
+Agriculture
+Waste
+
+Display this information in a **clean glass-style floating card**.
+
+---
+
+STATE DRILL-DOWN
+
+When a user clicks a state:
+
+1. The map should smoothly zoom into that state.
+2. Display **major cities or districts** inside the state.
+
+Cities must also be **color graded by emission intensity**.
+
+Hovering a city shows:
+
+City Name
+Estimated Emissions
+Population
+Major emission sectors
+
+---
+
+DATA SOURCE
+
+Attempt to use **real emissions datasets** if possible.
+
+Possible sources:
+Our World In Data
+Climate Watch
+India GHG Platform
+World Bank climate datasets
+
+If reliable state or city datasets are not available:
+
+Generate **estimated emissions using proxy indicators**, such as:
+
+Population
+Energy consumption
+Urbanization level
+Transport density
+
+Example estimation logic:
+
+city_emissions = population × per_capita_emission_factor
+
+Ensure values are **realistic and proportional**.
+
+---
+
+INDIA MAP DATA
+
+Use a **GeoJSON file of Indian states** for visualization.
+
+Each state must have:
+
+state_name
+estimated_emissions
+sector_breakdown
+
+Example JSON structure:
+
+{
+"state": "Maharashtra",
+"emissions_mtco2e": 180,
+"sectors": {
+"energy": 45,
+"transport": 30,
+"industry": 20,
+"agriculture": 5
+}
+}
+
+---
+
+VISUAL REQUIREMENTS
+
+The UI must remain visually polished:
+
+• smooth zoom transitions
+• hover highlight effect on states
+• animated tooltip cards
+• consistent color legend for emission intensity
+• responsive layout
+
+---
+
+MAP BEHAVIOR
+
+Country level:
+World map or globe
+
+Country selected:
+Show state level map
+
+State selected:
+Show city/district level map
+
+Navigation should include a **breadcrumb or back button** so users can move between levels.
+
+---
+
+IMPORTANT
+
+Focus on making **India state visualization accurate and smooth**.
+
+Ensure:
+
+All Indian states are visible
+Color grading works correctly
+Emission tooltips show correct quantitative information
+State → city drill-down works properly
+
+If real data cannot be fetched dynamically, preload **realistic datasets** so the visualization still functions correctly.

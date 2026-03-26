@@ -2,7 +2,29 @@
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+**EarthPulse** — Global Greenhouse Gas Emissions Explorer. A full-stack data visualization app with a 3D interactive globe, country drill-down maps, India state polygon maps (all 30 states), and city-level emissions. Built as a pnpm workspace monorepo using TypeScript.
+
+## Key Features
+
+- 3D globe view (react-globe.gl) with WebGL error boundary fallback
+- India GeoJSON polygon state map — all 30 states color-graded by emission intensity
+- 3-level navigation: Globe → Country → State → City with breadcrumb nav
+- Hover tooltips for states and cities (sector breakdowns, per capita, population)
+- City bubble maps for state drill-down (India + USA + other countries)
+- Dark "NASA climate platform" aesthetic — glassmorphism cards, animated transitions
+- Express API backend with 25 countries, 30 Indian states, major Indian cities
+
+## Data Files (API Server)
+
+- `artifacts/api-server/src/data/country_emissions.ts` — 25 countries global data
+- `artifacts/api-server/src/data/state_emissions.ts` — all 30 India states + USA, China, Brazil, Germany, UK
+- `artifacts/api-server/src/data/city_emissions.ts` — cities for each Indian state + international cities
+
+## India GeoJSON
+
+URL: `https://raw.githubusercontent.com/geohacker/india/master/state/india_state.geojson`
+State name property: `NAME_1`
+State code mapping: `INDIA_STATE_NAME_TO_CODE` in `country-map.tsx`
 
 ## Stack
 
