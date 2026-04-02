@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "ElRTCSLCdrNBOAF5QG1F7"
+uri = "file://india_state_emissions.json"
+type = "unspecified"
+title = "India State Emissions Dataset (30 States)"
