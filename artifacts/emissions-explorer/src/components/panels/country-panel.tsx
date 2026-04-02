@@ -1,10 +1,12 @@
 import { useGetCountryEmissionDetail } from "@workspace/api-client-react";
 import { GlassCard } from "../ui/glass-card";
 import { formatNumber, getIntensityColor, getIntensityTextClass } from "@/lib/utils";
-import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, BarChart, Bar, Cell } from "recharts";
-import { Loader2, AlertTriangle, ArrowRight, TreePine, Users, DollarSign, Activity } from "lucide-react";
+import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, BarChart, Bar, Cell, ComposedChart, Line, ReferenceLine } from "recharts";
+import { Loader2, AlertTriangle, ArrowRight, TreePine, Users, DollarSign, Activity, TrendingUp, TrendingDown, Minus, Brain } from "lucide-react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
+import { useMemo } from "react";
+import { forecastEmissions } from "@/lib/ai-ml";
 
 interface CountryPanelProps {
   countryCode: string;
@@ -12,6 +14,12 @@ interface CountryPanelProps {
 
 export function CountryPanel({ countryCode }: CountryPanelProps) {
   const { data: detail, isLoading, error } = useGetCountryEmissionDetail(countryCode);
+
+  // ── Linear Regression Forecast (must be called before any early returns) ──
+  const forecastResult = useMemo(
+    () => (detail?.historicalData ? forecastEmissions(detail.historicalData, 7) : null),
+    [detail?.historicalData]
+  );
 
   if (isLoading) {
     return (
@@ -32,6 +40,7 @@ export function CountryPanel({ countryCode }: CountryPanelProps) {
 
   const intensityColor = getIntensityColor(detail.intensityLevel);
   const intensityClass = getIntensityTextClass(detail.intensityLevel);
+  const { forecastPoints, model, trend } = forecastResult!;
 
   return (
     <motion.div 
@@ -133,6 +142,105 @@ export function CountryPanel({ countryCode }: CountryPanelProps) {
             </AreaChart>
           </ResponsiveContainer>
         </div>
+      </div>
+
+      {/* ── AI Forecast: Linear Regression ── */}
+      <div className="mb-8">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+            <Brain className="w-3.5 h-3.5 text-violet-400" />
+            AI Emissions Forecast
+          </h3>
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-400 border border-violet-500/25 font-medium">
+              Linear Regression
+            </span>
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/8 text-muted-foreground font-mono">
+              R²&nbsp;{model.rSquared.toFixed(2)}
+            </span>
+          </div>
+        </div>
+
+        {/* Trend badge */}
+        <div className="flex items-center gap-2 mb-4">
+          <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
+            trend === "increasing"
+              ? "bg-red-500/15 text-red-400 border border-red-500/25"
+              : trend === "decreasing"
+              ? "bg-green-500/15 text-green-400 border border-green-500/25"
+              : "bg-gray-500/15 text-gray-400 border border-gray-500/25"
+          }`}>
+            {trend === "increasing" ? <TrendingUp className="w-3 h-3" /> : trend === "decreasing" ? <TrendingDown className="w-3 h-3" /> : <Minus className="w-3 h-3" />}
+            Emissions are {trend} at{" "}
+            {Math.abs(model.slope).toFixed(0)} MtCO₂e/yr
+          </div>
+        </div>
+
+        <div className="h-52 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <ComposedChart data={forecastPoints} margin={{ top: 5, right: 4, left: -20, bottom: 0 }}>
+              <defs>
+                <linearGradient id="histGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor={intensityColor} stopOpacity={0.25} />
+                  <stop offset="95%" stopColor={intensityColor} stopOpacity={0} />
+                </linearGradient>
+                <linearGradient id="confBand" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#A78BFA" stopOpacity={0.15} />
+                  <stop offset="95%" stopColor="#A78BFA" stopOpacity={0.02} />
+                </linearGradient>
+              </defs>
+              <XAxis dataKey="year" stroke="#4B5563" fontSize={9} tickMargin={6} />
+              <YAxis stroke="#4B5563" fontSize={9} />
+              <Tooltip
+                contentStyle={{ backgroundColor: "#1F2937", borderColor: "#374151", borderRadius: "8px", fontSize: 11 }}
+                itemStyle={{ color: "#fff" }}
+                labelStyle={{ color: "#9CA3AF" }}
+                formatter={(val: any, name: string) => {
+                  if (val === null) return [null, name];
+                  const labels: Record<string, string> = {
+                    emissions: "Historical",
+                    forecast: "Forecast",
+                    upper: "Upper bound",
+                    lower: "Lower bound",
+                  };
+                  return [`${val} Mt`, labels[name] ?? name];
+                }}
+              />
+              {/* Vertical separator at last historical year */}
+              <ReferenceLine
+                x={detail.historicalData[detail.historicalData.length - 1].year}
+                stroke="#4B5563"
+                strokeDasharray="3 3"
+                label={{ value: "Now", fill: "#6B7280", fontSize: 9, position: "insideTopRight" }}
+              />
+              {/* Confidence band (upper) */}
+              <Area dataKey="upper" stroke="none" fill="url(#confBand)" connectNulls />
+              {/* Historical area */}
+              <Area
+                type="monotone"
+                dataKey="emissions"
+                stroke={intensityColor}
+                strokeWidth={2}
+                fill="url(#histGrad)"
+                connectNulls
+                dot={false}
+              />
+              {/* Forecast line (dashed) */}
+              <Line
+                type="monotone"
+                dataKey="forecast"
+                stroke="#A78BFA"
+                strokeWidth={2}
+                strokeDasharray="5 3"
+                dot={{ r: 3, fill: "#A78BFA", strokeWidth: 0 }}
+                connectNulls
+              />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
+        <p className="text-[10px] text-muted-foreground mt-2 text-center">
+          Dashed line = OLS linear regression forecast 2024–2030 · Shaded = confidence band
+        </p>
       </div>
 
       {/* Sector Breakdown */}

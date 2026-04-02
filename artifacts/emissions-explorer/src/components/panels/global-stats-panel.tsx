@@ -1,11 +1,39 @@
-import { useGetGlobalStats } from "@workspace/api-client-react";
+import { useGetGlobalStats, useGetCountryEmissions } from "@workspace/api-client-react";
 import { GlassCard } from "../ui/glass-card";
 import { formatNumber } from "@/lib/utils";
-import { Globe2, TrendingUp, AlertCircle } from "lucide-react";
+import { Globe2, TrendingUp, AlertCircle, Brain, Layers } from "lucide-react";
 import { Link } from "wouter";
+import { useMemo } from "react";
+import { clusterCountries, CLUSTER_LABELS } from "@/lib/ai-ml";
 
 export function GlobalStatsPanel() {
   const { data: stats, isLoading } = useGetGlobalStats();
+  const { data: countries } = useGetCountryEmissions();
+
+  // ── K-Means Clustering ──────────────────────────────────────
+  const clusteredCountries = useMemo(() => {
+    if (!countries || countries.length === 0) return [];
+    const inputs = countries.map((c) => ({
+      countryCode: c.countryCode,
+      name: c.name,
+      totalEmissions: c.totalEmissions,
+      emissionsPerCapita: c.emissionsPerCapita ?? 0,
+      population: c.emissionsPerCapita ? c.totalEmissions / c.emissionsPerCapita : 0,
+      gdp: c.rank ? 100 / c.rank : 1,
+    }));
+    return clusterCountries(inputs);
+  }, [countries]);
+
+  const clusterGroups = useMemo(() => {
+    const groups: Record<number, typeof clusteredCountries> = {};
+    clusteredCountries.forEach((c) => {
+      if (!groups[c.clusterId]) groups[c.clusterId] = [];
+      groups[c.clusterId].push(c);
+    });
+    return Object.entries(groups)
+      .sort(([a], [b]) => Number(a) - Number(b))
+      .map(([id, members]) => ({ clusterId: Number(id), members }));
+  }, [clusteredCountries]);
 
   if (isLoading || !stats) {
     return <div className="animate-pulse flex flex-col gap-4 h-full">
@@ -80,6 +108,59 @@ export function GlobalStatsPanel() {
           ))}
         </div>
       </div>
+
+      {/* ── K-Means Country Clusters ── */}
+      {clusterGroups.length > 0 && (
+        <div className="mt-8">
+          <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider mb-1 flex items-center gap-2">
+            <Brain className="w-3.5 h-3.5 text-sky-400" />
+            Country Emission Clusters
+          </h3>
+          <p className="text-[10px] text-muted-foreground mb-4">
+            K-Means (k=4) · features: total emissions, per-capita, population, GDP proxy
+          </p>
+          <div className="flex flex-col gap-3">
+            {clusterGroups.map(({ clusterId, members }) => {
+              const meta = CLUSTER_LABELS[Math.min(clusterId, 3)];
+              return (
+                <div
+                  key={clusterId}
+                  className="rounded-xl border p-3"
+                  style={{
+                    borderColor: meta.color + "33",
+                    backgroundColor: meta.color + "0D",
+                  }}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="w-2 h-2 rounded-full flex-shrink-0"
+                        style={{ backgroundColor: meta.color }}
+                      />
+                      <span className="text-xs font-semibold" style={{ color: meta.color }}>
+                        {meta.label}
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-mono text-muted-foreground">
+                      {members.length} {members.length === 1 ? "country" : "countries"}
+                    </span>
+                  </div>
+                  <p className="text-[10px] text-muted-foreground mb-2">{meta.description}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {members.map((m) => (
+                      <Link key={m.countryCode} href={`/country/${m.countryCode}`}>
+                        <span className="text-[10px] px-2 py-0.5 rounded-md bg-white/5 hover:bg-white/10 border border-white/10 cursor-pointer transition-colors text-foreground/80">
+                          {m.name}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
