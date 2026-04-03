@@ -103,8 +103,10 @@ export function calculateEmissions(input: EmissionsInput): EmissionsBreakdown {
   const transport = (carAnnual + bikeAnnual + transitAnnual + flightAnnual) / 1000;
 
   // Food (annual tonnes CO2e per household)
-  const foodDailyFactor = EMISSION_FACTORS.food[`${input.dietType}_daily` as keyof typeof EMISSION_FACTORS.food];
-  const food = ((foodDailyFactor as number) * 365 * input.familyMembers) / 1000;
+  // dietType uses hyphens ("medium-meat") but factor keys use underscores ("medium_meat_daily")
+  const dietKey = `${input.dietType.replace(/-/g, "_")}_daily` as keyof typeof EMISSION_FACTORS.food;
+  const foodDailyFactor = (EMISSION_FACTORS.food[dietKey] as number) ?? EMISSION_FACTORS.food.medium_meat_daily;
+  const food = (foodDailyFactor * 365 * input.familyMembers) / 1000;
 
   // Waste (annual tonnes CO2e for household)
   const recycleBase = EMISSION_FACTORS.waste[`${input.recyclingHabit}_recycling` as keyof typeof EMISSION_FACTORS.waste] as number;
@@ -118,7 +120,8 @@ export function calculateEmissions(input: EmissionsInput): EmissionsBreakdown {
   const waste = ((recycleBase + compostBonus + plasticFactor) * input.familyMembers) / 1000;
 
   const total = electricity + transport + food + waste;
-  const perCapita = total / input.familyMembers;
+  const members = Math.max(1, input.familyMembers);
+  const perCapita = total / members;
 
   return { electricity, transport, food, waste, total, perCapita };
 }

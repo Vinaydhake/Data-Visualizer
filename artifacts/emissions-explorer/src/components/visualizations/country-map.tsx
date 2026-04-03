@@ -11,6 +11,18 @@ import { getIntensityColor } from "@/lib/utils";
 import { Loader2, Users, Activity, Zap, Layers } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
+/**
+ * Derive intensity level from total emissions (MtCO₂e) so the colour always
+ * reflects the actual magnitude — not stale hardcoded labels in the data.
+ * Thresholds tuned so Indian cities (5–42 Mt) and global megacities are both graded correctly.
+ */
+function cityIntensityFromEmissions(emissions: number): "low" | "medium" | "high" | "very-high" {
+  if (emissions >= 30) return "very-high";
+  if (emissions >= 15) return "high";
+  if (emissions >= 8) return "medium";
+  return "low";
+}
+
 // India states GeoJSON with state name property "NAME_1"
 const INDIA_GEOJSON_URL =
   "https://raw.githubusercontent.com/geohacker/india/master/state/india_state.geojson";
@@ -296,7 +308,8 @@ const StateCityMap = memo(({
         )}
 
         {citiesData.map((city) => {
-          const color = getIntensityColor(city.intensityLevel);
+          const derivedIntensity = cityIntensityFromEmissions(city.estimatedEmissions);
+          const color = getIntensityColor(derivedIntensity);
           const size = Math.max(6, Math.min(24, Math.sqrt(city.estimatedEmissions) * 1.2));
           return (
             <Marker key={city.cityId} coordinates={[city.longitude, city.latitude]}>
@@ -311,7 +324,7 @@ const StateCityMap = memo(({
                       totalEmissions: city.estimatedEmissions,
                       population: city.population,
                       emissionsPerCapita: parseFloat((city.estimatedEmissions * 1e6 / city.population).toFixed(2)),
-                      intensityLevel: city.intensityLevel,
+                      intensityLevel: derivedIntensity,
                       sectors: city.sectors,
                     },
                   }))
